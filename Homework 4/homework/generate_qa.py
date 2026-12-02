@@ -152,7 +152,7 @@ def extract_kart_objects(
         - is_center_kart: Boolean indicating if this is the kart closest to image center
     """
 
-    raise NotImplementedError("Not implemented")
+    #raise NotImplementedError("Not implemented")
     with open(info_path) as f:
         info = json.load(f)
     kart_names = info["karts"]
