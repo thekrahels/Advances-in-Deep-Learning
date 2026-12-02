@@ -184,7 +184,17 @@ class CLIP(nn.Module):
         Returns:
             TODO: think about the what values should be returned
         """
-        raise NotImplementedError("Not implemented")
+        #raise NotImplementedError("Not implemented")
+        vision_outputs = self.vision_encoder(pixel_values=pixel_values)
+
+        image_hidden = vision_outputs.last_hidden_state
+        image_pooled = image_hidden.mean(dim=1)
+
+        image_features = self.vision_projection(image_pooled)       
+
+        text_outputs = self.text_encoder(input_ids=input_ids, attention_mask=attention_mask,)
+
+        text_hidden = text_outputs.last_hidden_state         
 
 
 def compute_clip_loss(
