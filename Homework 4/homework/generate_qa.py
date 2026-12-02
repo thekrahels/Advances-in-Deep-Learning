@@ -177,8 +177,8 @@ def extract_kart_objects(
         y1_scaled = y1 * scale_y
         x2_scaled = x2 * scale_x
         y2_scaled = y2 * scale_y
-        box_width = x2_scaled - x1_scaled
-        box_height = y2_scaled - y1_scaled
+        box_width = x2 - x1
+        box_height = y2 - y1
 
         #fine tune to not get small detections
         if box_width < min_box_size or box_height < min_box_size:
