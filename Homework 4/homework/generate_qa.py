@@ -306,8 +306,14 @@ def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img
         }
     )
 
+    qa_pairs.append(
+        {
+            "question": "What track is this?",
+            "answer": track_name,
+        }
+    )    
 
-
+    return qa_pairs
 
 def check_qa_pairs(info_file: str, view_index: int):
     """
