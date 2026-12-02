@@ -226,7 +226,25 @@ def compute_clip_loss(
     Returns:
         The loss for the CLIP model.
     """
-    raise NotImplementedError("Not implemented")
+    #raise NotImplementedError("Not implemented")
+    image_features, text_features, logits = outputs
+
+    batch_size = logits.shape[0]
+    targets = torch.arange(batch_size, device=logits.device)
+
+    image_to_text_loss = nn.functional.cross_entropy(
+        logits,
+        targets,
+    )
+
+    text_to_image_loss = nn.functional.cross_entropy(
+        logits.T,
+        targets,
+    )
+
+    loss = (image_to_text_loss + text_to_image_loss) / 2
+
+    return loss    
 
 
 def get_target_modules_for_lora(model: nn.Module) -> list[str]:
