@@ -243,7 +243,7 @@ def extract_track_info(info_path: str) -> str:
     #windsurf (AI) provided majority of this initial code
     with open(info_path) as f:
         info = json.load(f)
-    return info["track_name"]
+    return info["track"]
 
 
 def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img_height: int = 100) -> list:
