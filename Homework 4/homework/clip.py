@@ -194,8 +194,17 @@ class CLIP(nn.Module):
 
         text_outputs = self.text_encoder(input_ids=input_ids, attention_mask=attention_mask,)
 
-        text_hidden = text_outputs.last_hidden_state         
+        text_hidden = text_outputs.last_hidden_state    
 
+        mask = attention_mask.unsqueeze(-1).to(text_hidden.dtype)
+
+        text_pooled = ((text_hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1))
+
+        text_features = self.text_projection(text_pooled)     
+
+        image_features = nn.functional.normalize(image_features,dim=-1,)
+
+        text_features = nn.functional.normalize(text_features,dim=-1,)
 
 def compute_clip_loss(
     outputs: tuple[torch.Tensor, torch.Tensor, torch.Tensor],
