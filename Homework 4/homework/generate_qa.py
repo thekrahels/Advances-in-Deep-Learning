@@ -205,7 +205,7 @@ def extract_kart_objects(
                 "kart_name": kart_name,
                 "center": (center_x, center_y),
                 ##"is_center_kart": False,
-                "is_center_kart": track_id == 0,
+                "is_center_kart": track_id == view_index,
             }
         )
 
