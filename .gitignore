@@ -23,3 +23,7 @@ tokenized_*.pth
 
 # Generated submissions
 *.zip
+
+# HW4 local training outputs
+Homework 4/homework/matts_kart_bot_test/
+Homework 4/homework/demo_train/
