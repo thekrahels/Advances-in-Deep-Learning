@@ -311,7 +311,29 @@ def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img
             "question": "What track is this?",
             "answer": track_name,
         }
-    )    
+    )   
+
+    #get x coordinate for left/right
+    ego_x = ego_kart["center"][0]
+
+    for kart in karts:
+        if kart["is_center_kart"]:
+            continue
+
+        kart_x = kart["center"][0]
+        kart_name = kart["kart_name"]
+
+        if kart_x < ego_x:
+            horizontal_position = "left"
+        else:
+            horizontal_position = "right"
+
+        qa_pairs.append(
+            {
+                "question": f"Is {kart_name} to the left or right of the ego car?",
+                "answer": horizontal_position,
+            }
+        )
 
     return qa_pairs
 
