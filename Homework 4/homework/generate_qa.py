@@ -284,6 +284,30 @@ def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img
     track_name = extract_track_info(info_path)
     qa_pairs = []
 
+    #look for the kart that was marked
+    ego_kart = next((kart for kart in karts if kart["is_center_kart"]), None,)
+
+    #check for errors
+    if ego_kart is None:
+        return []
+
+    #add the questions
+    qa_pairs.append(
+    {
+            "question": "What kart is the ego car?",
+            "answer": ego_kart["kart_name"],
+        }
+    )
+
+    qa_pairs.append(
+        {
+            "question": "How many karts are there in the scenario?",
+            "answer": str(len(karts)),
+        }
+    )
+
+
+
 
 def check_qa_pairs(info_file: str, view_index: int):
     """
