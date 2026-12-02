@@ -3,7 +3,7 @@ from pathlib import Path
 import fire
 from matplotlib import pyplot as plt
 
-from .generate_qa import draw_detections, extract_frame_info
+from .generate_qa import draw_detections, extract_frame_info, extract_kart_objects, extract_track_info
 
 
 def generate_caption(info_path: str, view_index: int, img_width: int = 150, img_height: int = 100) -> list:
@@ -22,7 +22,17 @@ def generate_caption(info_path: str, view_index: int, img_width: int = 150, img_
     # 4. Relative position
     # {kart_name} is {position} of the ego car.
 
-    raise NotImplementedError("Not implemented")
+    #raise NotImplementedError("Not implemented")
+    karts = extract_kart_objects(info_path, view_index, img_width=img_width, img_height=img_height,)
+
+    track_name = extract_track_info(info_path)
+
+    captions = []
+
+    ego_kart = next((kart for kart in karts if kart["is_center_kart"]),None,)
+
+    if ego_kart is None:
+        return []
 
 
 def check_caption(info_file: str, view_index: int):
