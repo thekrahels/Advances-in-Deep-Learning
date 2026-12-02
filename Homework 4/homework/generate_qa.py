@@ -341,7 +341,7 @@ def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img
             depth_position = "front"
             front_count += 1
         else:
-            depth_position = "behind"
+            depth_position = "back"
             behind_count += 1
 
         qa_pairs.append(
