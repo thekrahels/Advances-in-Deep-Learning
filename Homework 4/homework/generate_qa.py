@@ -537,20 +537,40 @@ def balance_dataset(
         question_type = get_question_type(qa["question"])
         grouped[question_type][qa["answer"]].append(qa)
 
-    balanced_pairs = []
+        balanced_pairs = []
 
     for question_type, answer_groups in grouped.items():
 
-        # Preserve natural distributions for kart names and tracks.
-        if question_type in {"ego", "track"}:
+        # These distributions are already useful as generated.
+        if question_type in {"ego", "track", "left_right"}:
             for examples in answer_groups.values():
                 balanced_pairs.extend(examples)
             continue
 
+        # Preserve numeric diversity without allowing 0 or 1 to dominate.
+        if question_type in {
+            "total",
+            "count_left",
+            "count_right",
+            "count_front",
+            "count_behind",
+        }:
+            maximum_group = 3000
+
+            for examples in answer_groups.values():
+                if len(examples) <= maximum_group:
+                    balanced_pairs.extend(examples)
+                else:
+                    balanced_pairs.extend(
+                        rng.sample(examples, maximum_group)
+                    )
+
+            continue
+
+        # Moderately balance binary and combined spatial answers.
         smallest_group = min(
             len(examples) for examples in answer_groups.values()
         )
-
         maximum_group = max(
             1,
             int(smallest_group * max_ratio),
