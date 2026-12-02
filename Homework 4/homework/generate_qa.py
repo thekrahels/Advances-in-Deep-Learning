@@ -164,7 +164,46 @@ def extract_kart_objects(
     scale_x = img_width / ORIGINAL_WIDTH
     scale_y = img_height / ORIGINAL_HEIGHT
     kart_objects = []
-    
+    for detection in frame_detections:
+        class_id, track_id, x1, y1, x2, y2 = detection   
+        #double check it is a kart detection 
+        if class_id != 1:
+            continue
+        #coordinates for the bouncing box and uniform sizing
+        x1_scaled = x1 * scale_x
+        y1_scaled = y1 * scale_y
+        x2_scaled = x2 * scale_x
+        y2_scaled = y2 * scale_y
+        box_width = x2_scaled - x1_scaled
+        box_height = y2_scaled - y1_scaled
+
+        #fine tune to not get small detections
+        if box_width < min_box_size or box_height < min_box_size:
+            continue
+
+        #make sure there are no detections outside the image
+        if x2_scaled < 0 or y2_scaled < 0 or x1_scaled > img_width or y1_scaled > img_height:
+            continue
+
+        center_x = (x1_scaled + x2_scaled) / 2
+        center_y = (y1_scaled + y2_scaled) / 2
+        #ED Post - not directly in the ReadMe
+        kart_name = kart_names[track_id]
+
+        #make sure track_id is valid
+        if track_id < 0 or track_id >= len(kart_names):
+            continue
+        
+        kart_name = kart_names[track_id]
+        kart_objects.append(
+            {
+                "instance_id": track_id,
+                "kart_name": kart_name,
+                "center": (center_x, center_y),
+                "is_center_kart": False,
+            }
+        )
+
 
 def extract_track_info(info_path: str) -> str:
     """
