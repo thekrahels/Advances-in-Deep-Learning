@@ -340,19 +340,19 @@ def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img
             }
         )
 
-        qa_pairs.append(
-            {
-                "question": "How many karts are to the left of the ego car?",
-                "answer": str(left_count),
-            }
-        )
+    qa_pairs.append(
+        {
+            "question": "How many karts are to the left of the ego car?",
+            "answer": str(left_count),
+        }
+    )
 
-        qa_pairs.append(
-            {
-                "question": "How many karts are to the right of the ego car?",
-                "answer": str(right_count),
-            }
-        )
+    qa_pairs.append(
+        {
+            "question": "How many karts are to the right of the ego car?",
+            "answer": str(right_count),
+        }
+    )
 
 
     return qa_pairs
