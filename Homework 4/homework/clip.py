@@ -194,8 +194,10 @@ class CLIP(nn.Module):
 
         text_outputs = self.text_encoder(input_ids=input_ids, attention_mask=attention_mask,)
 
-        text_hidden = text_outputs.last_hidden_state    
-
+        text_hidden = text_outputs.last_hidden_state  
+          
+        if attention_mask is None:
+            attention_mask = torch.ones_like(input_ids)
         mask = attention_mask.unsqueeze(-1).to(text_hidden.dtype)
 
         text_pooled = ((text_hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1))
