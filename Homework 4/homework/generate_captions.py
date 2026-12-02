@@ -5,6 +5,7 @@ from matplotlib import pyplot as plt
 
 from .generate_qa import draw_detections, extract_frame_info, extract_kart_objects, extract_track_info
 
+import json
 
 def generate_caption(info_path: str, view_index: int, img_width: int = 150, img_height: int = 100) -> list:
     """
@@ -99,9 +100,51 @@ Usage Example: Visualize QA pairs for a specific file and view:
 You probably need to add additional commands to Fire below.
 """
 
+def generate_dataset(
+    data_dir: str = "data/train",
+    output_file: str = "data/matts_kart_bot_captions.json",
+    max_frames: int | None = None,
+):
+    """
+    Generate caption training data for Matt's Kart Bot.
+    """
+    data_path = Path(data_dir)
+    info_files = sorted(data_path.glob("*_info.json"))
+
+    if max_frames is not None:
+        info_files = info_files[:max_frames]
+
+    all_captions = []
+
+    for info_file in info_files:
+        frame_id = info_file.stem.replace("_info", "")
+
+        for view_index in range(10):
+            image_name = f"{frame_id}_{view_index:02d}_im.jpg"
+            image_path = data_path / image_name
+
+            if not image_path.exists():
+                continue
+
+            captions = generate_caption(str(info_file), view_index)
+
+            for caption in captions:
+                all_captions.append(
+                    {
+                        "image_file": f"train/{image_name}",
+                        "caption": caption,
+                    }
+                )
+
+    with open(output_file, "w") as f:
+        json.dump(all_captions, f, indent=2)
+
+    print(f"Processed {len(info_files)} frames")
+    print(f"Generated {len(all_captions)} captions")
+    print(f"Saved to {output_file}")
 
 def main():
-    fire.Fire({"check": check_caption})
+    fire.Fire({"check": check_caption, "generate": generate_dataset,})
 
 
 if __name__ == "__main__":
