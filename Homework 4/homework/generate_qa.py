@@ -439,8 +439,53 @@ You probably need to add additional commands to Fire below.
 """
 
 
+### ED Discussion indicating small testing
+def generate_dataset(
+    data_dir: str = "data/train",
+    output_file: str = "data/matts_kart_bot_qa_pairs.json",
+    max_frames: int | None = None,
+):
+    """
+    Generate QA pairs for all views in the training dataset.
+
+    Args:
+        data_dir: Directory containing training images and info JSON files.
+        output_file: File where generated QA pairs will be saved.
+        max_frames: Optional limit on the number of frames for testing.
+    """
+    data_path = Path(data_dir)
+    info_files = sorted(data_path.glob("*_info.json"))
+
+    if max_frames is not None:
+        info_files = info_files[:max_frames]
+
+    all_qa_pairs = []
+
+    for info_file in info_files:
+        frame_id = info_file.stem.replace("_info", "")
+
+        for view_index in range(10):
+            image_name = f"{frame_id}_{view_index:02d}_im.jpg"
+            image_path = data_path / image_name
+
+            if not image_path.exists():
+                continue
+
+            qa_pairs = generate_qa_pairs(str(info_file), view_index)
+
+            for qa in qa_pairs:
+                qa["image_file"] = f"train/{image_name}"
+                all_qa_pairs.append(qa)
+
+    with open(output_file, "w") as f:
+        json.dump(all_qa_pairs, f, indent=2)
+
+    print(f"Processed {len(info_files)} frames")
+    print(f"Generated {len(all_qa_pairs)} QA pairs")
+    print(f"Saved to {output_file}")
+
 def main():
-    fire.Fire({"check": check_qa_pairs})
+    fire.Fire({"check": check_qa_pairs, "generate": generate_dataset,})
 
 
 if __name__ == "__main__":
