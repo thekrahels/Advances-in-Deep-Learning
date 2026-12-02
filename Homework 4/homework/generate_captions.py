@@ -34,6 +34,13 @@ def generate_caption(info_path: str, view_index: int, img_width: int = 150, img_
     if ego_kart is None:
         return []
 
+    captions.append(f"{ego_kart['kart_name']} is the ego car.")
+
+    captions.append(f"There are {len(karts)} karts in the scenario.")
+
+    captions.append(f"The track is {track_name}.")
+
+    return captions
 
 def check_caption(info_file: str, view_index: int):
     captions = generate_caption(info_file, view_index)
