@@ -216,6 +216,14 @@ def extract_kart_objects(
     if not kart_objects:
         return []
 
+    #find the kart closest to the center
+    #Do Euclidean distance [pythogarian for data or vectors]
+    center_kart = min(kart_objects, key=lambda kart: ((kart["center"][0] - image_center_x) ** 2+ (kart["center"][1] - image_center_y) ** 2),)
+
+    #set the center kart
+    center_kart["is_center_kart"] = True
+
+    return kart_objects
 
 def extract_track_info(info_path: str) -> str:
     """
