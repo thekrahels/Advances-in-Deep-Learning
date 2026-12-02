@@ -173,10 +173,10 @@ def extract_kart_objects(
         if class_id != 1:
             continue
         #coordinates for the bouncing box and uniform sizing
-        x1_scaled = x1 * scale_x
-        y1_scaled = y1 * scale_y
-        x2_scaled = x2 * scale_x
-        y2_scaled = y2 * scale_y
+        x1_scaled = int(x1 * scale_x)
+        y1_scaled = int(y1 * scale_y)
+        x2_scaled = int(x2 * scale_x)
+        y2_scaled = int(y2 * scale_y)
         box_width = x2 - x1
         box_height = y2 - y1
 
