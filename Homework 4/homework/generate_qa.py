@@ -164,6 +164,9 @@ def extract_kart_objects(
     scale_x = img_width / ORIGINAL_WIDTH
     scale_y = img_height / ORIGINAL_HEIGHT
     kart_objects = []
+
+    #get the detections and add all of them to the list
+    #note that this does not find the center yet.
     for detection in frame_detections:
         class_id, track_id, x1, y1, x2, y2 = detection   
         #double check it is a kart detection 
@@ -193,7 +196,8 @@ def extract_kart_objects(
         #make sure track_id is valid
         if track_id < 0 or track_id >= len(kart_names):
             continue
-        
+
+        #gather all the kart detections first 
         kart_name = kart_names[track_id]
         kart_objects.append(
             {
@@ -203,6 +207,14 @@ def extract_kart_objects(
                 "is_center_kart": False,
             }
         )
+
+    #find the center of the kart
+    image_center_x = img_width / 2
+    image_center_y = img_height / 2        
+
+    #double check at least one kart was found
+    if not kart_objects:
+        return []
 
 
 def extract_track_info(info_path: str) -> str:
