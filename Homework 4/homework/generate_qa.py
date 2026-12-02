@@ -239,7 +239,11 @@ def extract_track_info(info_path: str) -> str:
         Track name as a string
     """
 
-    raise NotImplementedError("Not implemented")
+    #raise NotImplementedError("Not implemented")
+    #windsurf (AI) provided majority of this initial code
+    with open(info_path) as f:
+        info = json.load(f)
+    return info["track_name"]
 
 
 def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img_height: int = 100) -> list:
