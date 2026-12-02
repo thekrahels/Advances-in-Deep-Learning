@@ -208,6 +208,8 @@ class CLIP(nn.Module):
 
         logits = torch.matmul(image_features, text_features.T,) / self.temperature
 
+        return image_features, text_features, logits        
+
 def compute_clip_loss(
     outputs: tuple[torch.Tensor, torch.Tensor, torch.Tensor],
     labels: torch.Tensor,
