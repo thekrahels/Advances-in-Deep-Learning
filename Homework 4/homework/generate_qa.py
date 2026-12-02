@@ -153,7 +153,18 @@ def extract_kart_objects(
     """
 
     raise NotImplementedError("Not implemented")
+    with open(info_path) as f:
+        info = json.load(f)
+    kart_names = info["karts"]
+    if view_index >= len(info["detections"]):
+        return []
 
+    frame_detections = info["detections"][view_index]
+
+    scale_x = img_width / ORIGINAL_WIDTH
+    scale_y = img_height / ORIGINAL_HEIGHT
+    kart_objects = []
+    
 
 def extract_track_info(info_path: str) -> str:
     """
