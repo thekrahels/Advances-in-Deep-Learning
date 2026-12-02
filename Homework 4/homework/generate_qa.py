@@ -279,7 +279,10 @@ def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img
     # How many karts are in front of the ego car?
     # How many karts are behind the ego car?
 
-    raise NotImplementedError("Not implemented")
+    #raise NotImplementedError("Not implemented")
+    karts = extract_kart_objects(info_path, view_index, img_width=img_width, img_height=img_height,)
+    track_name = extract_track_info(info_path)
+    qa_pairs = []
 
 
 def check_qa_pairs(info_file: str, view_index: int):
