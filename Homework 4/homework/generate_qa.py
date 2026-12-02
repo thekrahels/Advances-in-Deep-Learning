@@ -484,8 +484,97 @@ def generate_dataset(
     print(f"Generated {len(all_qa_pairs)} QA pairs")
     print(f"Saved to {output_file}")
 
+
+###Balancing
+def get_question_type(question: str) -> str:
+    """Categorize a QA question so balancing happens within question types."""
+    if question == "What kart is the ego car?":
+        return "ego"
+    if question == "How many karts are there in the scenario?":
+        return "total"
+    if question == "What track is this?":
+        return "track"
+    if "left or right" in question:
+        return "left_right"
+    if "in front of or behind" in question:
+        return "front_behind"
+    if question.startswith("Where is"):
+        return "relative"
+    if question == "How many karts are to the left of the ego car?":
+        return "count_left"
+    if question == "How many karts are to the right of the ego car?":
+        return "count_right"
+    if question == "How many karts are in front of the ego car?":
+        return "count_front"
+    if question == "How many karts are behind the ego car?":
+        return "count_behind"
+
+    return "other"
+
+def balance_dataset(
+    input_file: str = "data/matts_kart_bot_qa_pairs.json",
+    output_file: str = "data/matts_kart_bot_balanced_qa_pairs.json",
+    max_ratio: float = 2.0,
+    seed: int = 42,
+):
+    """
+    Downsample overly common answers within each question type.
+
+    Rare examples are preserved. Common answers are capped at no more
+    than max_ratio times the size of the rarest answer group.
+    """
+    import random
+    from collections import defaultdict
+
+    with open(input_file) as f:
+        qa_pairs = json.load(f)
+
+    rng = random.Random(seed)
+
+    grouped = defaultdict(lambda: defaultdict(list))
+
+    for qa in qa_pairs:
+        question_type = get_question_type(qa["question"])
+        grouped[question_type][qa["answer"]].append(qa)
+
+    balanced_pairs = []
+
+    for question_type, answer_groups in grouped.items():
+
+        # Preserve natural distributions for kart names and tracks.
+        if question_type in {"ego", "track"}:
+            for examples in answer_groups.values():
+                balanced_pairs.extend(examples)
+            continue
+
+        smallest_group = min(
+            len(examples) for examples in answer_groups.values()
+        )
+
+        maximum_group = max(
+            1,
+            int(smallest_group * max_ratio),
+        )
+
+        for examples in answer_groups.values():
+            if len(examples) <= maximum_group:
+                balanced_pairs.extend(examples)
+            else:
+                balanced_pairs.extend(
+                    rng.sample(examples, maximum_group)
+                )
+
+    rng.shuffle(balanced_pairs)
+
+    with open(output_file, "w") as f:
+        json.dump(balanced_pairs, f, indent=2)
+
+    print(f"Raw QA pairs: {len(qa_pairs)}")
+    print(f"Balanced QA pairs: {len(balanced_pairs)}")
+    print(f"Saved to {output_file}")
+
 def main():
-    fire.Fire({"check": check_qa_pairs, "generate": generate_dataset,})
+    fire.Fire({"check": check_qa_pairs, "generate": generate_dataset, "balance": balance_dataset,})
 
 
 if __name__ == "__main__":
