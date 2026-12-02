@@ -102,7 +102,11 @@ class CLIP(nn.Module):
         self.vision_encoder = vision_encoder
         self.text_encoder = text_encoder
         # TODO: implement the rest components
-        raise NotImplementedError("Not implemented")
+        #raise NotImplementedError("Not implemented")
+        self.vision_projection = nn.Linear(768, proj_dim)
+        self.text_projection = nn.Linear(576, proj_dim)
+
+        self.temperature = temperature
 
     def encode_image(self, image: torch.Tensor) -> torch.Tensor:
         return self.vision_encoder(image)
