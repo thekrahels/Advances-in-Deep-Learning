@@ -204,24 +204,27 @@ def extract_kart_objects(
                 "instance_id": track_id,
                 "kart_name": kart_name,
                 "center": (center_x, center_y),
-                "is_center_kart": False,
+                ##"is_center_kart": False,
+                "is_center_kart": track_id == 0,
             }
         )
 
+    #####Image center causing problems, commenting out to at least test, may not need in the future
+
     #find the center of the kart
-    image_center_x = img_width / 2
-    image_center_y = img_height / 2        
+    #image_center_x = img_width / 2
+    #image_center_y = img_height / 2        
 
     #double check at least one kart was found
-    if not kart_objects:
-        return []
+    #if not kart_objects:
+    #    return []
 
     #find the kart closest to the center
     #Do Euclidean distance [pythogarian for data or vectors]
-    center_kart = min(kart_objects, key=lambda kart: ((kart["center"][0] - image_center_x) ** 2+ (kart["center"][1] - image_center_y) ** 2),)
+    #center_kart = min(kart_objects, key=lambda kart: ((kart["center"][0] - image_center_x) ** 2+ (kart["center"][1] - image_center_y) ** 2),)
 
     #set the center kart
-    center_kart["is_center_kart"] = True
+    #center_kart["is_center_kart"] = True
 
     return kart_objects
 
