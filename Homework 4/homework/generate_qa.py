@@ -315,15 +315,19 @@ def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img
 
     #get x coordinate for left/right
     ego_x = ego_kart["center"][0]
+    ego_y = ego_kart["center"][1]
 
     left_count = 0
     right_count = 0
+    front_count = 0
+    behind_count = 0
 
     for kart in karts:
         if kart["is_center_kart"]:
             continue
 
         kart_x = kart["center"][0]
+        kart_y = kart["center"][1]
         kart_name = kart["kart_name"]
 
         if kart_x < ego_x:
@@ -333,10 +337,24 @@ def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img
             horizontal_position = "right"
             right_count += 1
 
+        if kart_y < ego_y:
+            depth_position = "front"
+            front_count += 1
+        else:
+            depth_position = "behind"
+            behind_count += 1
+
         qa_pairs.append(
             {
                 "question": f"Is {kart_name} to the left or right of the ego car?",
                 "answer": horizontal_position,
+            }
+        )
+
+        qa_pairs.append(
+            {
+                "question": f"Is {kart_name} in front of or behind the ego car?",
+                "answer": depth_position,
             }
         )
 
