@@ -358,6 +358,13 @@ def generate_qa_pairs(info_path: str, view_index: int, img_width: int = 150, img
             }
         )
 
+        qa_pairs.append(
+            {
+                "question": f"Where is {kart_name} relative to the ego car?",
+                "answer": f"{depth_position} and {horizontal_position}",
+            }
+        )
+
     qa_pairs.append(
         {
             "question": "How many karts are to the left of the ego car?",
