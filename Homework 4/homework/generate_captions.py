@@ -40,7 +40,35 @@ def generate_caption(info_path: str, view_index: int, img_width: int = 150, img_
 
     captions.append(f"The track is {track_name}.")
 
+    ego_x = ego_kart["center"][0]
+    ego_y = ego_kart["center"][1]
+
+    for kart in karts:
+        if kart["is_center_kart"]:
+            continue
+
+        kart_x = kart["center"][0]
+        kart_y = kart["center"][1]
+        kart_name = kart["kart_name"]
+
+        if kart_x < ego_x:
+            horizontal_position = "left"
+        else:
+            horizontal_position = "right"
+
+        if kart_y < ego_y:
+            depth_position = "front"
+        else:
+            depth_position = "back"
+
+        position = f"{depth_position} and {horizontal_position}"
+
+        captions.append(
+            f"{kart_name} is {position} of the ego car."
+        )
+
     return captions
+
 
 def check_caption(info_file: str, view_index: int):
     captions = generate_caption(info_file, view_index)
