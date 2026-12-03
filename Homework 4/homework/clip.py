@@ -195,7 +195,7 @@ class CLIP(nn.Module):
         text_outputs = self.text_encoder(input_ids=input_ids, attention_mask=attention_mask,)
 
         text_hidden = text_outputs.last_hidden_state  
-          
+
         if attention_mask is None:
             attention_mask = torch.ones_like(input_ids)
         mask = attention_mask.unsqueeze(-1).to(text_hidden.dtype)
@@ -397,6 +397,108 @@ def test(ckpt_path: str, val_dataset: str = "valid_grader"):
 
     print(f"Accuracy: {correct_count / total_count}")
 
+def diagnose(ckpt_path: str, val_dataset: str = "valid_grader"):
+    import collections
+
+    import tqdm
+
+    testset = MultiChoiceQADataset(val_dataset)
+
+    clip = load(ckpt_path)
+    clip = clip.model.to(device)
+
+    image_processor = tv.transforms.Compose(
+        [
+            tv.transforms.Resize(192),
+            tv.transforms.CenterCrop(192),
+            tv.transforms.ToTensor(),
+            tv.transforms.Normalize(
+                mean=[0.5, 0.5, 0.5],
+                std=[0.5, 0.5, 0.5],
+            ),
+        ]
+    )
+
+    def classify(caption: str) -> str:
+        if caption.endswith("is the ego car."):
+            return "ego"
+        if caption.startswith("The track is "):
+            return "track"
+        if caption.startswith("There are "):
+            return "count"
+        if " is in front of the ego car." in caption:
+            return "front"
+        if " is behind the ego car." in caption:
+            return "behind"
+        if " is left of the ego car." in caption:
+            return "left"
+        if " is right of the ego car." in caption:
+            return "right"
+        return "other"
+
+    stats = collections.defaultdict(lambda: [0, 0])
+
+    for pair in tqdm.tqdm(testset):
+        image = Image.open(pair["image_path"]).convert("RGB")
+        pixel_values = (
+            image_processor(image)
+            .unsqueeze(0)
+            .to(device)
+            .bfloat16()
+        )
+
+        text_inputs = processor(
+            text=[
+                s + processor.tokenizer.eos_token
+                for s in pair["candidates"]
+            ],
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+        )
+
+        input_ids = text_inputs["input_ids"].long().to(device)
+        attention_mask = text_inputs["attention_mask"].to(device)
+
+        vision_feature, text_feature, _ = clip(
+            pixel_values,
+            input_ids,
+            attention_mask,
+        )
+
+        prediction = torch.matmul(
+            vision_feature,
+            text_feature.T,
+        ).argmax(dim=-1).item()
+
+        correct_index = pair["correct_index"]
+        correct_caption = pair["candidates"][correct_index]
+        category = classify(correct_caption)
+
+        stats[category][1] += 1
+        if prediction == correct_index:
+            stats[category][0] += 1
+
+    print()
+    total_correct = 0
+    total = 0
+
+    for category in sorted(stats):
+        correct, count = stats[category]
+        total_correct += correct
+        total += count
+
+        print(
+            f"{category:10s} "
+            f"{correct:3d}/{count:3d} = "
+            f"{correct / count:.1%}"
+        )
+
+    print()
+    print(
+        f"OVERALL: {total_correct}/{total} = "
+        f"{total_correct / total:.1%}"
+    )
 
 def main():
     from fire import Fire
