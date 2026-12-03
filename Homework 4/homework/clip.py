@@ -503,7 +503,7 @@ def diagnose(ckpt_path: str, val_dataset: str = "valid_grader"):
 def main():
     from fire import Fire
 
-    Fire({"train": train, "test": test})
+    Fire({"train": train, "test": test, "diagnose": diagnose,})
 
 
 if __name__ == "__main__":
