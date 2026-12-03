@@ -166,45 +166,55 @@ def extract_kart_objects(
     kart_objects = []
 
     #get the detections and add all of them to the list
-    #note that this does not find the center yet.
     for detection in frame_detections:
-        class_id, track_id, x1, y1, x2, y2 = detection   
-        #double check it is a kart detection 
+        class_id, track_id, x1, y1, x2, y2 = detection
+
+        class_id = int(class_id)
+        track_id = int(track_id)
+
         if class_id != 1:
             continue
-        #coordinates for the bouncing box and uniform sizing
+
+        # Validate the kart ID before indexing kart_names.
+        if track_id < 0 or track_id >= len(kart_names):
+            continue
+
+        # Scale the 600x400 detection coordinates to the actual image size.
         x1_scaled = int(x1 * scale_x)
         y1_scaled = int(y1 * scale_y)
         x2_scaled = int(x2 * scale_x)
         y2_scaled = int(y2 * scale_y)
-        box_width = x2 - x1
-        box_height = y2 - y1
 
-        #fine tune to not get small detections
+        # Skip boxes completely outside the image.
+        if (
+            x2_scaled <= 0
+            or y2_scaled <= 0
+            or x1_scaled >= img_width
+            or y1_scaled >= img_height
+        ):
+            continue
+
+        # Clip partially visible boxes to the image boundaries.
+        x1_visible = max(0.0, x1_scaled)
+        y1_visible = max(0.0, y1_scaled)
+        x2_visible = min(float(img_width), x2_scaled)
+        y2_visible = min(float(img_height), y2_scaled)
+
+        box_width = x2_visible - x1_visible
+        box_height = y2_visible - y1_visible
+
+        # Apply the minimum size in actual 150x100 image pixels.
         if box_width < min_box_size or box_height < min_box_size:
             continue
 
-        #make sure there are no detections outside the image
-        if x2_scaled < 0 or y2_scaled < 0 or x1_scaled > img_width or y1_scaled > img_height:
-            continue
+        center_x = (x1_visible + x2_visible) / 2
+        center_y = (y1_visible + y2_visible) / 2
 
-        center_x = (x1_scaled + x2_scaled) / 2
-        center_y = (y1_scaled + y2_scaled) / 2
-        #ED Post - not directly in the ReadMe
-        kart_name = kart_names[track_id]
-
-        #make sure track_id is valid
-        if track_id < 0 or track_id >= len(kart_names):
-            continue
-
-        #gather all the kart detections first 
-        kart_name = kart_names[track_id]
         kart_objects.append(
             {
                 "instance_id": track_id,
-                "kart_name": kart_name,
+                "kart_name": kart_names[track_id],
                 "center": (center_x, center_y),
-                ##"is_center_kart": False,
                 "is_center_kart": track_id == view_index,
             }
         )
