@@ -37,7 +37,7 @@ def generate_caption(info_path: str, view_index: int, img_width: int = 150, img_
 
     captions.append(f"{ego_kart['kart_name']} is the ego car.")
 
-    captions.append(f"There are {len(karts)} karts in the scenario.")
+    captions.append(f"There are {len(karts)} karts in the scene.")
 
     captions.append(f"The track is {track_name}.")
 
@@ -66,6 +66,14 @@ def generate_caption(info_path: str, view_index: int, img_width: int = 150, img_
 
         captions.append(
             f"{kart_name} is {position} of the ego car."
+        )
+
+        depth_caption_position = (
+            "in front" if depth_position == "front" else "behind"
+        )
+
+        captions.append(
+            f"{kart_name} is {depth_caption_position} of the ego car."
         )
 
     return captions
