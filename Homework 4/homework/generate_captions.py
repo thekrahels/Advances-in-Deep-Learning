@@ -68,12 +68,17 @@ def generate_caption(info_path: str, view_index: int, img_width: int = 150, img_
             f"{kart_name} is {position} of the ego car."
         )
 
-        depth_caption_position = (
-            "in front" if depth_position == "front" else "behind"
-        )
+        if depth_position == "front":
+            captions.append(
+                f"{kart_name} is in front of the ego car."
+            )
+        else:
+            captions.append(
+                f"{kart_name} is behind the ego car."
+            )
 
         captions.append(
-            f"{kart_name} is {depth_caption_position} of the ego car."
+            f"{kart_name} is {horizontal_position} of the ego car."
         )
 
     return captions
